@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qatar Airways — Going Places Together | Aviachiptalar Bron Qilish</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            burgundy: {
+              DEFAULT: '#5C0632',
+              light: '#7A0B44',
+              dark: '#3D0321',
+              950: '#260114'
+            },
+            gold: {
+              DEFAULT: '#C69C6D',
+              light: '#DFC09A',
+              dark: '#A37A4D'
+            },
+            slateSurface: '#12131A',
+            darkCard: '#1A1C26'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-stone-50 text-slate-800 dark:bg-slateSurface dark:text-slate-100 font-sans antialiased transition-colors duration-300 selection:bg-burgundy selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top News & Updates Strip -->
+  <div class="bg-burgundy-dark text-white text-xs py-2 px-4 border-b border-white/10">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2 overflow-hidden">
+        <span class="bg-gold text-burgundy-dark font-bold px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wider shrink-0" data-i18n="news_badge">YANGILIK</span>
+        <p id="newsTickerText" class="truncate text-stone-200 font-medium"></p>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <button onclick="cycleNews(-1)" aria-label="Previous news" class="hover:text-gold transition p-1"><i class="fa-solid fa-chevron-left"></i></button>
+        <button onclick="cycleNews(1)" aria-label="Next news" class="hover:text-gold transition p-1"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 dark:bg-slateSurface/95 backdrop-blur-md border-b border-stone-200 dark:border-white/10 shadow-sm transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Brand Logo -->
+        <a href="#home" class="flex items-center gap-3 group shrink-0">
+          <div class="w-11 h-11 rounded-2xl bg-burgundy flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+            <!-- Stylized Oryx Emblem SVG -->
+            <svg class="w-7 h-7 text-gold" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 10C22 18 28 24 36 28C30 22 25 14 23 8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+              <path d="M25 8C29 16 34 22 41 26C36 20 32 13 30 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M36 28C43 30 48 34 50 40C45 41 41 40 38 38L34 54H27L30 40C24 41 18 39 14 35C19 31 27 28 36 28Z" fill="currentColor"/>
+              <circle cx="43" cy="34" r="1.5" fill="#5C0632"/>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-serif font-bold text-lg sm:text-xl tracking-wider text-burgundy dark:text-white leading-none">QATAR</span>
+            <span class="text-[10px] tracking-[0.28em] font-semibold text-gold-dark dark:text-gold uppercase mt-1">AIRWAYS</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-7 text-sm font-medium">
+          <a href="#home" class="hover:text-burgundy dark:hover:text-gold transition" data-i18n="nav_home">Bosh sahifa</a>
+          <a href="#booking-section" class="hover:text-burgundy dark:hover:text-gold transition" data-i18n="nav_flights">Reyslar</a>
+          <a href="#destinations" class="hover:text-burgundy dark:hover:text-gold transition" data-i18n="nav_destinations">Manzillar</a>
+          <a href="#fleet" class="hover:text-burgundy dark:hover:text-gold transition" data-i18n="nav_fleet">Samolyotlar</a>
+          <a href="#about" class="hover:text-burgundy dark:hover:text-gold transition" data-i18n="nav_about">Biz haqimizda</a>
+          <a href="#contact" class="hover:text-burgundy dark:hover:text-gold transition" data-i18n="nav_contact">Aloqa</a>
+        </nav>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Language Switcher -->
+          <div class="relative">
+            <select id="langSelect" onchange="changeLanguage(this.value)" aria-label="Language"
+              class="appearance-none bg-stone-100 dark:bg-darkCard border border-stone-200 dark:border-white/15 rounded-xl px-3 py-2 pr-7 text-xs font-bold text-burgundy dark:text-gold cursor-pointer focus:outline-none focus:ring-2 focus:ring-gold">
+              <option value="uz">🇺🇿 UZ</option>
+              <option value="en">🇬🇧 EN</option>
+              <option value="ru">🇷🇺 RU</option>
+            </select>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+
+          <!-- Theme Toggle -->
+          <button onclick="toggleTheme()" aria-label="Toggle Dark/Light Mode"
+            class="w-10 h-10 rounded-xl bg-stone-100 dark:bg-darkCard border border-stone-200 dark:border-white/15 flex items-center justify-center text-slate-700 dark:text-gold hover:border-burgundy dark:hover:border-gold transition">
+            <i id="themeIcon" class="fa-solid fa-moon"></i>
+          </button>
+
+          <!-- My Bookings Button -->
+          <button onclick="openBookingsModal()"
+            class="relative flex items-center gap-2 px-3 py-2.5 rounded-xl bg-stone-100 dark:bg-darkCard border border-stone-200 dark:border-white/15 text-xs sm:text-sm font-semibold hover:border-burgundy dark:hover:border-gold transition">
+            <i class="fa-solid fa-ticket text-burgundy dark:text-gold"></i>
+            <span class="hidden md:inline" data-i18n="nav_my_bookings">Chiptalarim</span>
+            <span id="bookingsBadge" class="bg-burgundy text-white text-[11px] font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
+          </button>
+
+          <!-- Auth Button -->
+          <button id="authNavBtn" onclick="openAuthModal()"
+            class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-burgundy hover:bg-burgundy-light text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            <i class="fa-regular fa-user text-gold"></i>
+            <span id="authNavText" data-i18n="nav_login">Kirish</span>
+          </button>
+
+          <!-- Mobile Hamburger Button -->
+          <button onclick="toggleMobileMenu()" aria-label="Open menu"
+            class="lg:hidden w-10 h-10 rounded-xl bg-stone-100 dark:bg-darkCard border border-stone-200 dark:border-white/15 flex items-center justify-center">
+            <i id="mobileMenuIcon" class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-white dark:bg-darkCard border-t border-stone-200 dark:border-white/10 px-4 py-4 space-y-2">
+      <a href="#home" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-stone-100 dark:hover:bg-white/5 font-medium" data-i18n="nav_home">Bosh sahifa</a>
+      <a href="#booking-section" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-stone-100 dark:hover:bg-white/5 font-medium" data-i18n="nav_flights">Reyslar</a>
+      <a href="#destinations" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-stone-100 dark:hover:bg-white/5 font-medium" data-i18n="nav_destinations">Manzillar</a>
+      <a href="#fleet" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-stone-100 dark:hover:bg-white/5 font-medium" data-i18n="nav_fleet">Samolyotlar</a>
+      <a href="#about" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-stone-100 dark:hover:bg-white/5 font-medium" data-i18n="nav_about">Biz haqimizda</a>
+      <a href="#contact" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-stone-100 dark:hover:bg-white/5 font-medium" data-i18n="nav_contact">Aloqa</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="home" class="relative overflow-hidden bg-burgundy-dark text-white">
+    <!-- Hero Background Image with Luxury Gradient Overlay -->
+    <div class="absolute inset-0 z-0">
+      <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1920&q=80"
+           alt="Qatar Airways Luxury Aviation"
+           onerror="this.style.display='none'"
+           class="w-full h-full object-cover opacity-35" />
+      <div class="absolute inset-0 bg-gradient-to-r from-burgundy-950 via-burgundy/90 to-burgundy-dark/75"></div>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-36 md:pt-20 md:pb-44">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-gold/40 text-gold-light text-xs font-semibold tracking-wide mb-6">
+          <i class="fa-solid fa-crown text-gold"></i>
+          <span data-i18n="hero_badge">SKYTRAX WORLD'S BEST AIRLINE • 5-STAR LUXURY</span>
+        </div>
+        <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-5" data-i18n="hero_title">
+          Dunyo bo‘ylab hashamat va qulaylik bilan parvoz qiling
+        </h1>
+        <p class="text-base sm:text-lg text-stone-200/90 leading-relaxed mb-8 max-w-2xl" data-i18n="hero_subtitle">
+          170 dan ortiq xalqaro yo‘nalishlar, mukofotga sazovor Qsuite biznes-klassi va Hamad xalqaro aeroporti orqali unutilmas sayohat tajribasi.
+        </p>
+        <div class="flex flex-wrap items-center gap-4">
+          <a href="#booking-section" class="px-6 py-3.5 rounded-2xl bg-gold hover:bg-gold-light text-burgundy-950 font-bold text-sm shadow-lg transition flex items-center gap-2">
+            <i class="fa-solid fa-plane-departure"></i>
+            <span data-i18n="hero_cta_book">Chipta bron qilish</span>
+          </a>
+          <a href="#fleet" class="px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm backdrop-blur-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-jet-fighter"></i>
+            <span data-i18n="hero_cta_fleet">Qsuite & Flot bilan tanishish</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Floating Flight Booking Widget -->
+  <section id="booking-section" class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-28 mb-16">
+    <div class="bg-white dark:bg-darkCard rounded-3xl shadow-2xl border border-stone-200/80 dark:border-white/10 p-5 sm:p-8">
+      <!-- Top Row: Trip Type & Cabin Class Quick Indicators -->
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-stone-200 dark:border-white/10">
+        <!-- Trip Type Toggle -->
+        <div class="inline-flex p-1.5 rounded-2xl bg-stone-100 dark:bg-slateSurface border border-stone-200 dark:border-white/10">
+          <button type="button" id="btnRoundTrip" onclick="setTripType('round')"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-burgundy text-white shadow-sm">
+            <i class="fa-solid fa-arrows-left-right mr-1.5"></i>
+            <span data-i18n="trip_round">Borish va Qaytish (Round Trip)</span>
+          </button>
+          <button type="button" id="btnOneWay" onclick="setTripType('oneway')"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-300 hover:text-burgundy">
+            <i class="fa-solid fa-arrow-right-long mr-1.5"></i>
+            <span data-i18n="trip_oneway">Bir tomonga (One Way)</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <i class="fa-solid fa-shield-halved text-gold"></i>
+          <span data-i18n="booking_guarantee">Bepul sana o‘zgartirish va Privilege Club Avios ballari</span>
+        </div>
+      </div>
+
+      <!-- Booking Form Grid -->
+      <form id="flightSearchForm" onsubmit="handleFlightSearch(event)" class="space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+          <!-- Origin -->
+          <div class="lg:col-span-3 relative">
+            <label for="originSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="label_from">Qayerdan (From)</label>
+            <div class="relative">
+              <i class="fa-solid fa-plane-departure absolute left-3.5 top-1/2 -translate-y-1/2 text-burgundy dark:text-gold"></i>
+              <select id="originSelect" class="w-full pl-10 pr-8 py-3.5 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/15 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-burgundy dark:focus:ring-gold"></select>
+            </div>
+          </div>
+
+          <!-- Swap Button -->
+          <div class="lg:col-span-1 flex justify-center">
+            <button type="button" onclick="swapAirports()" title="Swap airports"
+              class="w-11 h-11 rounded-2xl bg-stone-100 dark:bg-slateSurface hover:bg-burgundy hover:text-white dark:hover:bg-gold dark:hover:text-burgundy-950 border border-stone-200 dark:border-white/15 flex items-center justify-center transition shadow-sm">
+              <i class="fa-solid fa-right-left"></i>
+            </button>
+          </div>
+
+          <!-- Destination -->
+          <div class="lg:col-span-3 relative">
+            <label for="destSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="label_to">Qayerga (To)</label>
+            <div class="relative">
+              <i class="fa-solid fa-plane-arrival absolute left-3.5 top-1/2 -translate-y-1/2 text-burgundy dark:text-gold"></i>
+              <select id="destSelect" class="w-full pl-10 pr-8 py-3.5 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/15 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-burgundy dark:focus:ring-gold"></select>
+            </div>
+          </div>
+
+          <!-- Departure Date -->
+          <div id="departDateCol" class="lg:col-span-2">
+            <label for="departDate" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="label_depart">Uchish sanasi</label>
+            <input type="date" id="departDate" required
+              class="w-full px-3.5 py-3.5 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/15 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-burgundy dark:focus:ring-gold" />
+          </div>
+
+          <!-- Return Date -->
+          <div id="returnDateCol" class="lg:col-span-3">
+            <label for="returnDate" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="label_return">Qaytish sanasi</label>
+            <input type="date" id="returnDate"
+              class="w-full px-3.5 py-3.5 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/15 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-burgundy dark:focus:ring-gold" />
+          </div>
+        </div>
+
+        <!-- Second Row: Passengers, Cabin Class, Search Button -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end pt-2">
+          <!-- Passengers Selector Popover -->
+          <div class="md:col-span-4 relative" id="passengerPopoverWrapper">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="label_passengers">Yo‘lovchilar soni</label>
+            <button type="button" onclick="togglePassengerPopover()"
+              class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/15 text-sm font-semibold hover:border-burgundy dark:hover:border-gold transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-users text-burgundy dark:text-gold"></i>
+                <span id="passengerSummaryText">1 Katta, 0 Bola</span>
+              </span>
+              <i class="fa-solid fa-chevron-down text-xs text-slate-400"></i>
+            </button>
+
+            <!-- Popover Card -->
+            <div id="passengerPopover" class="hidden absolute left-0 right-0 mt-2 p-5 rounded-2xl bg-white dark:bg-darkCard shadow-2xl border border-stone-200 dark:border-white/15 z-30 space-y-4">
+              <!-- Adults -->
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="font-bold text-sm" data-i18n="pax_adults">Kattalar (12+ yosh)</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="pax_adults_desc">Asosiy yo‘lovchilar</p>
+                </div>
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="updatePassengers('adults', -1)" class="w-9 h-9 rounded-xl bg-stone-100 dark:bg-slateSurface hover:bg-burgundy hover:text-white font-bold transition">-</button>
+                  <span id="adultsCount" class="w-5 text-center font-bold">1</span>
+                  <button type="button" onclick="updatePassengers('adults', 1)" class="w-9 h-9 rounded-xl bg-stone-100 dark:bg-slateSurface hover:bg-burgundy hover:text-white font-bold transition">+</button>
+                </div>
+              </div>
+              <!-- Children -->
+              <div class="flex items-center justify-between pt-3 border-t border-stone-100 dark:border-white/10">
+                <div>
+                  <p class="font-bold text-sm" data-i18n="pax_children">Bolalar (2–11 yosh)</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="pax_children_desc">25% chegirma bilan</p>
+                </div>
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="updatePassengers('children', -1)" class="w-9 h-9 rounded-xl bg-stone-100 dark:bg-slateSurface hover:bg-burgundy hover:text-white font-bold transition">-</button>
+                  <span id="childrenCount" class="w-5 text-center font-bold">0</span>
+                  <button type="button" onclick="updatePassengers('children', 1)" class="w-9 h-9 rounded-xl bg-stone-100 dark:bg-slateSurface hover:bg-burgundy hover:text-white font-bold transition">+</button>
+                </div>
+              </div>
+              <button type="button" onclick="togglePassengerPopover()" class="w-full py-2.5 rounded-xl bg-burgundy text-white text-xs font-bold hover:bg-burgundy-light transition" data-i18n="btn_done">Tayyor</button>
+            </div>
+          </div>
+
+          <!-- Cabin Class Selector -->
+          <div class="md:col-span-4">
+            <label for="cabinSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="label_class">Xizmat klassi (Class)</label>
+            <div class="relative">
+              <i class="fa-solid fa-couch absolute left-3.5 top-1/2 -translate-y-1/2 text-burgundy dark:text-gold"></i>
+              <select id="cabinSelect" class="w-full pl-10 pr-8 py-3.5 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/15 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-burgundy dark:focus:ring-gold">
+                <option value="economy" data-i18n="class_economy">Economy Class</option>
+                <option value="business" data-i18n="class_business">Business Class (Qsuite)</option>
+                <option value="first" data-i18n="class_first">First Class</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Search Button -->
+          <div class="md:col-span-4">
+            <button type="submit"
+              class="w-full py-3.5 px-6 rounded-2xl bg-burgundy hover:bg-burgundy-light text-white font-bold text-sm sm:text-base shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2.5">
+              <i class="fa-solid fa-magnifying-glass text-gold"></i>
+              <span data-i18n="btn_search_flights">Reyslarni qidirish</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Dynamic Flight Search Results Container -->
+    <div id="flightResultsSection" class="hidden mt-10 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-darkCard p-5 rounded-2xl border border-stone-200 dark:border-white/10">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-gold-dark dark:text-gold" data-i18n="results_subtitle">MAVJUD REYSLAR • HAMAD INTERNATIONAL AIRPORT (DOH) ORQALI</span>
+          <h2 id="resultsRouteTitle" class="text-xl sm:text-2xl font-serif font-bold mt-1">Tashkent (TAS) → London (LHR)</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="resultsMetaBadge" class="px-3.5 py-1.5 rounded-xl bg-burgundy/10 dark:bg-gold/15 text-burgundy dark:text-gold text-xs font-bold"></span>
+        </div>
+      </div>
+
+      <div id="flightResultsList" class="space-y-4"></div>
+    </div>
+  </section>
+
+  <!-- Popular Destinations Section -->
+  <section id="destinations" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-gold-dark dark:text-gold" data-i18n="dest_tag">DUNYONI KASHF ETING</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold mt-1" data-i18n="dest_title">Mashhur sayohat manzillari</h2>
+      </div>
+      <!-- Filter Tabs -->
+      <div class="flex flex-wrap gap-2">
+        <button onclick="filterDestinations('all')" data-filter="all" class="dest-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-burgundy text-white transition" data-i18n="filter_all">Barchasi</button>
+        <button onclick="filterDestinations('middle-east')" data-filter="middle-east" class="dest-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-darkCard border border-stone-200 dark:border-white/10 hover:border-burgundy transition" data-i18n="filter_me">Yaqin Sharq</button>
+        <button onclick="filterDestinations('europe')" data-filter="europe" class="dest-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-darkCard border border-stone-200 dark:border-white/10 hover:border-burgundy transition" data-i18n="filter_eu">Yevropa</button>
+        <button onclick="filterDestinations('asia')" data-filter="asia" class="dest-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-darkCard border border-stone-200 dark:border-white/10 hover:border-burgundy transition" data-i18n="filter_asia">Osiyo & Orollar</button>
+        <button onclick="filterDestinations('africa')" data-filter="africa" class="dest-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-darkCard border border-stone-200 dark:border-white/10 hover:border-burgundy transition" data-i18n="filter_africa">Afrika</button>
+      </div>
+    </div>
+
+    <div id="destinationsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+  </section>
+
+  <!-- Aircraft Fleet Gallery Section -->
+  <section id="fleet" class="py-16 bg-stone-100/80 dark:bg-darkCard/50 border-y border-stone-200/80 dark:border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-gold-dark dark:text-gold" data-i18n="fleet_tag">ZAMONAVIY AVIAFLOT</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold mt-1 mb-3" data-i18n="fleet_title">Qatar Airways samolyotlar galereyasi</h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300" data-i18n="fleet_subtitle">
+          Dunyoning eng yosh va texnologik jihatdan ilg‘or samolyotlari hamda afsonaviy Qsuite shaxsiy kabinalari bilan tanishing.
+        </p>
+      </div>
+
+      <div id="fleetGrid" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
+    </div>
+  </section>
+
+  <!-- About & Privilege Club Section -->
+  <section id="about" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-6 space-y-6">
+        <span class="text-xs font-bold uppercase tracking-widest text-gold-dark dark:text-gold" data-i18n="about_tag">5 YULDUZLI AVIAKOMPANIYA</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold leading-tight" data-i18n="about_title">
+          Going Places Together — Mukammallik an’anasi
+        </h2>
+        <p class="text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n="about_desc">
+          Qatar Airways — Qatar Davlatining milliy aviakompaniyasi bo‘lib, Skytrax tomonidan ko‘p marotaba "Yilning eng yaxshi aviakompaniyasi" deb e’tirof etilgan. Doha shahridagi Hamad xalqaro aeroporti (DOH) orqali 6 qit’ani bog‘laymiz.
+        </p>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-4 pt-2">
+          <div class="p-4 rounded-2xl bg-white dark:bg-darkCard border border-stone-200 dark:border-white/10">
+            <div class="font-serif text-2xl sm:text-3xl font-bold text-burgundy dark:text-gold">170+</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1" data-i18n="stat_destinations">Xalqaro manzillar</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-darkCard border border-stone-200 dark:border-white/10">
+            <div class="font-serif text-2xl sm:text-3xl font-bold text-burgundy dark:text-gold">250+</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1" data-i18n="stat_aircraft">Zamonaviy samolyotlar</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-darkCard border border-stone-200 dark:border-white/10">
+            <div class="font-serif text-2xl sm:text-3xl font-bold text-burgundy dark:text-gold">8x</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1" data-i18n="stat_awards">Skytrax World's Best</div>
+          </div>
+        </div>
+
+        <!-- Privilege Club Banner -->
+        <div class="p-6 rounded-3xl bg-gradient-to-r from-burgundy to-burgundy-light text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg">
+          <div>
+            <div class="text-xs uppercase tracking-widest text-gold font-bold">PRIVILEGE CLUB</div>
+            <h3 class="font-serif text-xl font-bold mt-1" data-i18n="club_title">Avios ballarini to‘plang va sarflang</h3>
+            <p class="text-xs text-stone-200 mt-1" data-i18n="club_desc">Ro‘yxatdan o‘ting va birinchi parvozingiz uchun 2,500 bonus Avios oling.</p>
+          </div>
+          <button onclick="openAuthModal('register')" class="px-5 py-3 rounded-2xl bg-gold hover:bg-gold-light text-burgundy-950 font-bold text-xs shrink-0 transition">
+            <span data-i18n="club_btn">A’zo bo‘lish</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Luxury Visual Grid -->
+      <div class="lg:col-span-6 grid grid-cols-2 gap-4">
+        <div class="space-y-4">
+          <div class="rounded-3xl overflow-hidden shadow-lg h-56 bg-burgundy/20">
+            <img src="https://images.unsplash.com/photo-1540339832862-474599807836?auto=format&fit=crop&w=800&q=80"
+                 alt="Qsuite Luxury Cabin"
+                 onerror="this.src='https://placehold.co/600x400/5C0632/C69C6D?text=Qsuite+Business'"
+                 class="w-full h-full object-cover hover:scale-105 transition duration-500" />
+          </div>
+          <div class="p-5 rounded-3xl bg-burgundy text-white shadow-lg">
+            <i class="fa-solid fa-award text-2xl text-gold mb-2"></i>
+            <h4 class="font-bold text-base" data-i18n="card_qsuite_title">Qsuite — First in Business</h4>
+            <p class="text-xs text-stone-200 mt-1" data-i18n="card_qsuite_desc">Yopiladigan shaxsiy eshiklar va ikki kishilik yotoq o‘rindiqlar.</p>
+          </div>
+        </div>
+        <div class="space-y-4 pt-6">
+          <div class="p-5 rounded-3xl bg-white dark:bg-darkCard border border-stone-200 dark:border-white/10 shadow-lg">
+            <i class="fa-solid fa-utensils text-2xl text-burgundy dark:text-gold mb-2"></i>
+            <h4 class="font-bold text-base" data-i18n="card_dining_title">Dine Anytime</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" data-i18n="card_dining_desc">Istalgan vaqtda buyurtma asosida tayyorlanadigan a la carte taomlar.</p>
+          </div>
+          <div class="rounded-3xl overflow-hidden shadow-lg h-56 bg-burgundy/20">
+            <img src="https://images.unsplash.com/photo-1569154941061-e231b4725ef1?auto=format&fit=crop&w=800&q=80"
+                 alt="Hamad International Airport Doha"
+                 onerror="this.src='https://placehold.co/600x400/3D0321/DFC09A?text=Hamad+Airport+DOH'"
+                 class="w-full h-full object-cover hover:scale-105 transition duration-500" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact & Support Section -->
+  <section id="contact" class="py-16 bg-stone-100/80 dark:bg-darkCard/50 border-t border-stone-200 dark:border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div class="lg:col-span-5 space-y-6">
+          <span class="text-xs font-bold uppercase tracking-widest text-gold-dark dark:text-gold" data-i18n="contact_tag">24/7 MIJOZLARNI QO‘LLAB-QUVVATLASH</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold" data-i18n="contact_title">Biz bilan bog‘laning</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n="contact_desc">
+            Chipta bron qilish, bagaj qoidalari yoki Privilege Club bo‘yicha savollaringiz bormi? Toshkent va Doha ofislarimiz sizga yordam berishga tayyor.
+          </p>
+
+          <div class="space-y-4">
+            <div class="flex items-start gap-4 p-4 rounded-2xl bg-white dark:bg-darkCard border border-stone-200 dark:border-white/10">
+              <div class="w-10 h-10 rounded-xl bg-burgundy/10 dark:bg-gold/15 text-burgundy dark:text-gold flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-location-dot"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-sm" data-i18n="office_tashkent">Toshkent Vakolatxonasi</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Amir Temur shoh ko‘chasi, 107B, International Business Center, Toshkent</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4 p-4 rounded-2xl bg-white dark:bg-darkCard border border-stone-200 dark:border-white/10">
+              <div class="w-10 h-10 rounded-xl bg-burgundy/10 dark:bg-gold/15 text-burgundy dark:text-gold flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-phone-volume"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-sm" data-i18n="call_center">Aloqa markazi (24/7)</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">+998 (71) 205-88-00 • +974 4144 5555</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <form onsubmit="handleContactSubmit(event)" class="bg-white dark:bg-darkCard p-6 sm:p-8 rounded-3xl shadow-lg border border-stone-200 dark:border-white/10 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="form_name">Ismingiz</label>
+                <input type="text" id="contactName" required placeholder="Azizbek Karimov"
+                  class="w-full px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy dark:focus:ring-gold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="form_email">Elektron pochta</label>
+                <input type="email" id="contactEmail" required placeholder="azizbek@example.com"
+                  class="w-full px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy dark:focus:ring-gold" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="form_subject">Mavzu</label>
+              <input type="text" id="contactSubject" required placeholder="Qsuite / Chipta o'zgartirish"
+                class="w-full px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy dark:focus:ring-gold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="form_message">Xabar matni</label>
+              <textarea id="contactMessage" rows="4" required
+                class="w-full px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy dark:focus:ring-gold"></textarea>
+            </div>
+            <button type="submit" class="px-6 py-3.5 rounded-2xl bg-burgundy hover:bg-burgundy-light text-white font-bold text-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-paper-plane text-gold"></i>
+              <span data-i18n="form_send">Xabarni yuborish</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-burgundy-950 text-stone-300 pt-14 pb-8 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-white/10">
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-burgundy flex items-center justify-center border border-gold/30">
+              <i class="fa-solid fa-plane-up text-gold"></i>
+            </div>
+            <div>
+              <span class="font-serif font-bold text-lg text-white tracking-wider">QATAR</span>
+              <span class="block text-[10px] tracking-[0.25em] text-gold">AIRWAYS</span>
+            </div>
+          </div>
+          <p class="text-xs text-stone-400 leading-relaxed" data-i18n="footer_about">
+            Going Places Together. Dunyoning eng nufuzli 5 yulduzli aviakompaniyasi bilan qulay va xavfsiz parvoz qiling.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-white font-bold text-sm mb-3" data-i18n="footer_links">Tezkor havolalar</h4>
+          <ul class="space-y-2 text-xs">
+            <li><a href="#booking-section" class="hover:text-gold transition" data-i18n="nav_flights">Reyslar</a></li>
+            <li><a href="#destinations" class="hover:text-gold transition" data-i18n="nav_destinations">Manzillar</a></li>
+            <li><a href="#fleet" class="hover:text-gold transition" data-i18n="nav_fleet">Samolyotlar</a></li>
+            <li><a href="#about" class="hover:text-gold transition" data-i18n="nav_about">Biz haqimizda</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white font-bold text-sm mb-3" data-i18n="footer_routes">Mashhur yo‘nalishlar</h4>
+          <ul class="space-y-2 text-xs">
+            <li><button onclick="quickSelectDestination('DOH')" class="hover:text-gold transition">Tashkent (TAS) → Doha (DOH)</button></li>
+            <li><button onclick="quickSelectDestination('LHR')" class="hover:text-gold transition">Tashkent (TAS) → London (LHR)</button></li>
+            <li><button onclick="quickSelectDestination('MLE')" class="hover:text-gold transition">Tashkent (TAS) → Maldives (MLE)</button></li>
+            <li><button onclick="quickSelectDestination('CMB')" class="hover:text-gold transition">Doha (DOH) → Colombo (CMB)</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white font-bold text-sm mb-3" data-i18n="footer_follow">Ijtimoiy tarmoqlar</h4>
+          <div class="flex items-center gap-3">
+            <a href="https://www.qatarairways.com" target="_blank" rel="noopener" aria-label="Official Website" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-gold hover:text-burgundy-950 flex items-center justify-center transition"><i class="fa-solid fa-globe"></i></a>
+            <a href="#contact" aria-label="Instagram" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-gold hover:text-burgundy-950 flex items-center justify-center transition"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#contact" aria-label="X Twitter" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-gold hover:text-burgundy-950 flex items-center justify-center transition"><i class="fa-brands fa-x-twitter"></i></a>
+            <a href="#contact" aria-label="YouTube" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-gold hover:text-burgundy-950 flex items-center justify-center transition"><i class="fa-brands fa-youtube"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-400">
+        <p>© 2026 Qatar Airways. <span data-i18n="footer_rights">Barcha huquqlar himoyalangan.</span></p>
+        <p class="text-gold/80">oneworld® Alliance Member</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Passenger Booking & E-Ticket Confirmation Modal -->
+  <div id="bookingModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-darkCard w-full max-w-xl rounded-3xl shadow-2xl border border-stone-200 dark:border-white/15 overflow-hidden my-8">
+      <div class="bg-burgundy text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-ticket text-gold"></i>
+          <h3 class="font-serif font-bold text-lg" data-i18n="modal_book_title">Chiptani rasmiylashtirish</h3>
+        </div>
+        <button onclick="closeModal('bookingModal')" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div id="bookingModalBody" class="p-6 space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- 2. My Bookings Modal -->
+  <div id="myBookingsModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-darkCard w-full max-w-2xl rounded-3xl shadow-2xl border border-stone-200 dark:border-white/15 overflow-hidden my-8">
+      <div class="bg-burgundy text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-suitcase-rolling text-gold"></i>
+          <h3 class="font-serif font-bold text-lg" data-i18n="my_bookings_title">Mening bronlarim (E-Tickets)</h3>
+        </div>
+        <button onclick="closeModal('myBookingsModal')" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div id="myBookingsList" class="p-6 max-h-[70vh] overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- 3. Aircraft Detail Modal -->
+  <div id="aircraftModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-darkCard w-full max-w-2xl rounded-3xl shadow-2xl border border-stone-200 dark:border-white/15 overflow-hidden my-8">
+      <div id="aircraftModalContent"></div>
+    </div>
+  </div>
+
+  <!-- 4. Login & Registration Modal -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-darkCard w-full max-w-md rounded-3xl shadow-2xl border border-stone-200 dark:border-white/15 overflow-hidden my-8">
+      <div class="bg-burgundy text-white px-6 py-5 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] tracking-widest uppercase text-gold font-bold">PRIVILEGE CLUB</span>
+          <h3 class="font-serif font-bold text-xl" data-i18n="auth_title">Shaxsiy kabinet</h3>
+        </div>
+        <button onclick="closeModal('authModal')" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Logged-in View or Auth Tabs -->
+      <div id="authModalBody" class="p-6"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DATA & LOCALIZATION ====================
+    const translations = {
+      uz: {
+        news_badge: "YANGILIK",
+        nav_home: "Bosh sahifa",
+        nav_flights: "Reyslar",
+        nav_destinations: "Manzillar",
+        nav_fleet: "Samolyotlar",
+        nav_about: "Biz haqimizda",
+        nav_contact: "Aloqa",
+        nav_my_bookings: "Chiptalarim",
+        nav_login: "Kirish",
+        hero_badge: "SKYTRAX DUNYONING ENG YAXSHI AVIAKOMPANIYASI • 5 YULDUZ",
+        hero_title: "Dunyo bo‘ylab hashamat va qulaylik bilan parvoz qiling",
+        hero_subtitle: "170 dan ortiq xalqaro yo‘nalishlar, mukofotga sazovor Qsuite biznes-klassi va Hamad xalqaro aeroporti orqali unutilmas sayohat tajribasi.",
+        hero_cta_book: "Chipta bron qilish",
+        hero_cta_fleet: "Qsuite & Flot bilan tanishish",
+        trip_round: "Borish va Qaytish",
+        trip_oneway: "Bir tomonga",
+        booking_guarantee: "Bepul sana o‘zgartirish va Privilege Club Avios ballari",
+        label_from: "Qayerdan (From)",
+        label_to: "Qayerga (To)",
+        label_depart: "Uchish sanasi",
+        label_return: "Qaytish sanasi",
+        label_passengers: "Yo‘lovchilar soni",
+        pax_adults: "Kattalar (12+ yosh)",
+        pax_adults_desc: "Asosiy yo‘lovchilar",
+        pax_children: "Bolalar (2–11 yosh)",
+        pax_children_desc: "25% chegirma bilan",
+        btn_done: "Tayyor",
+        label_class: "Xizmat klassi (Class)",
+        class_economy: "Economy Class",
+        class_business: "Business Class (Qsuite)",
+        class_first: "First Class",
+        btn_search_flights: "Reyslarni qidirish",
+        results_subtitle: "MAVJUD REYSLAR • HAMAD INTERNATIONAL AIRPORT (DOH) ORQALI",
+        dest_tag: "DUNYONI KASHF ETING",
+        dest_title: "Mashhur sayohat manzillari",
+        filter_all: "Barchasi",
+        filter_me: "Yaqin Sharq",
+        filter_eu: "Yevropa",
+        filter_asia: "Osiyo & Orollar",
+        filter_africa: "Afrika",
+        fleet_tag: "ZAMONAVIY AVIAFLOT",
+        fleet_title: "Qatar Airways samolyotlar galereyasi",
+        fleet_subtitle: "Dunyoning eng yosh va texnologik jihatdan ilg‘or samolyotlari hamda afsonaviy Qsuite shaxsiy kabinalari bilan tanishing.",
+        about_tag: "5 YULDUZLI AVIAKOMPANIYA",
+        about_title: "Going Places Together — Mukammallik an’anasi",
+        about_desc: "Qatar Airways — Qatar Davlatining milliy aviakompaniyasi bo‘lib, Skytrax tomonidan ko‘p marotaba 'Yilning eng yaxshi aviakompaniyasi' deb e’tirof etilgan. Doha shahridagi Hamad xalqaro aeroporti (DOH) orqali 6 qit’ani bog‘laymiz.",
+        stat_destinations: "Xalqaro manzillar",
+        stat_aircraft: "Zamonaviy samolyotlar",
+        stat_awards: "Skytrax World's Best",
+        club_title: "Avios ballarini to‘plang va sarflang",
+        club_desc: "Ro‘yxatdan o‘ting va birinchi parvozingiz uchun 2,500 bonus Avios oling.",
+        club_btn: "A’zo bo‘lish",
+        card_qsuite_title: "Qsuite — First in Business",
+        card_qsuite_desc: "Yopiladigan shaxsiy eshiklar va ikki kishilik yotoq o‘rindiqlar.",
+        card_dining_title: "Dine Anytime",
+        card_dining_desc: "Istalgan vaqtda buyurtma asosida tayyorlanadigan a la carte taomlar.",
+        contact_tag: "24/7 MIJOZLARNI QO‘LLAB-QUVVATLASH",
+        contact_title: "Biz bilan bog‘laning",
+        contact_desc: "Chipta bron qilish, bagaj qoidalari yoki Privilege Club bo‘yicha savollaringiz bormi? Toshkent va Doha ofislarimiz sizga yordam berishga tayyor.",
+        office_tashkent: "Toshkent Vakolatxonasi",
+        call_center: "Aloqa markazi (24/7)",
+        form_name: "Ismingiz",
+        form_email: "Elektron pochta",
+        form_subject: "Mavzu",
+        form_message: "Xabar matni",
+        form_send: "Xabarni yuborish",
+        footer_about: "Going Places Together. Dunyoning eng nufuzli 5 yulduzli aviakompaniyasi bilan qulay va xavfsiz parvoz qiling.",
+        footer_links: "Tezkor havolalar",
+        footer_routes: "Mashhur yo‘nalishlar",
+        footer_follow: "Ijtimoiy tarmoqlar",
+        footer_rights: "Barcha huquqlar himoyalangan.",
+        modal_book_title: "Chiptani rasmiylashtirish",
+        my_bookings_title: "Mening bronlarim (E-Tickets)",
+        auth_title: "Privilege Club Kabineti",
+        adult_word: "Katta",
+        child_word: "Bola",
+        book_now: "Bron qilish",
+        direct_flight: "To‘g‘ridan-to‘g‘ri",
+        one_stop_doh: "1 to‘xtash (DOH)",
+        from_price: "dan boshlab",
+        select_dest: "Manzilni tanlash",
+        view_specs: "Texnik xususiyatlar",
+        no_bookings: "Hozircha bron qilingan chiptalar yo‘q.",
+        cancel_booking: "Bekor qilish",
+        confirm_booking: "Bronni tasdiqlash & E-Ticket olish",
+        pax_fullname: "Yo‘lovchi F.I.Sh (Pasport bo‘yicha)",
+        pax_passport: "Pasport raqami",
+        pax_phone: "Telefon raqami",
+        login_tab: "Kirish",
+        register_tab: "Ro‘yxatdan o‘tish",
+        password_label: "Parol",
+        logout_btn: "Chiqish",
+        same_airport_err: "Uchish va qo‘nish shaharlari bir xil bo‘lishi mumkin emas!"
+      },
+      en: {
+        news_badge: "UPDATE",
+        nav_home: "Home",
+        nav_flights: "Flights",
+        nav_destinations: "Destinations",
+        nav_fleet: "Fleet",
+        nav_about: "About",
+        nav_contact: "Contact",
+        nav_my_bookings: "My Bookings",
+        nav_login: "Sign In",
+        hero_badge: "SKYTRAX WORLD'S BEST AIRLINE • 5-STAR LUXURY",
+        hero_title: "Experience World-Class Luxury Across the Skies",
+        hero_subtitle: "Fly to over 170 global destinations via Hamad International Airport in Doha with our award-winning Qsuite Business Class.",
+        hero_cta_book: "Book a Flight",
+        hero_cta_fleet: "Explore Qsuite & Fleet",
+        trip_round: "Round Trip",
+        trip_oneway: "One Way",
+        booking_guarantee: "Flexible date changes & Privilege Club Avios rewards",
+        label_from: "From",
+        label_to: "To",
+        label_depart: "Departure Date",
+        label_return: "Return Date",
+        label_passengers: "Passengers",
+        pax_adults: "Adults (12+ yrs)",
+        pax_adults_desc: "Primary travelers",
+        pax_children: "Children (2–11 yrs)",
+        pax_children_desc: "25% child fare discount",
+        btn_done: "Done",
+        label_class: "Cabin Class",
+        class_economy: "Economy Class",
+        class_business: "Business Class (Qsuite)",
+        class_first: "First Class",
+        btn_search_flights: "Search Flights",
+        results_subtitle: "AVAILABLE FLIGHTS • VIA HAMAD INTERNATIONAL AIRPORT (DOH)",
+        dest_tag: "EXPLORE THE WORLD",
+        dest_title: "Popular Travel Destinations",
+        filter_all: "All",
+        filter_me: "Middle East",
+        filter_eu: "Europe",
+        filter_asia: "Asia & Islands",
+        filter_africa: "Africa",
+        fleet_tag: "MODERN FLEET",
+        fleet_title: "Qatar Airways Aircraft Gallery",
+        fleet_subtitle: "Discover one of the world's youngest, most technologically advanced fleets featuring our signature Qsuite cabins.",
+        about_tag: "5-STAR AIRLINE",
+        about_title: "Going Places Together — A Legacy of Excellence",
+        about_desc: "Qatar Airways is the national carrier of the State of Qatar, repeatedly named 'Airline of the Year' by Skytrax. Connecting 6 continents seamlessly through Doha's Hamad International Airport (DOH).",
+        stat_destinations: "Global Destinations",
+        stat_aircraft: "Modern Aircraft",
+        stat_awards: "Skytrax World's Best",
+        club_title: "Earn & Spend Avios Rewards",
+        club_desc: "Join Privilege Club today and receive 2,500 bonus Avios on your first flight.",
+        club_btn: "Join Now",
+        card_qsuite_title: "Qsuite — First in Business",
+        card_qsuite_desc: "Privacy doors, ambient mood lighting, and double bed configurations.",
+        card_dining_title: "Dine Anytime",
+        card_dining_desc: "On-demand a la carte gourmet dining whenever you wish during your flight.",
+        contact_tag: "24/7 CUSTOMER CARE",
+        contact_title: "Contact Us",
+        contact_desc: "Have questions regarding bookings, baggage allowance, or Privilege Club? Our Tashkent and Doha teams are ready to assist.",
+        office_tashkent: "Tashkent City Office",
+        call_center: "24/7 Global Contact Center",
+        form_name: "Your Name",
+        form_email: "Email Address",
+        form_subject: "Subject",
+        form_message: "Message",
+        form_send: "Send Message",
+        footer_about: "Going Places Together. Fly in unmatched comfort and safety with the world's leading 5-star airline.",
+        footer_links: "Quick Links",
+        footer_routes: "Popular Routes",
+        footer_follow: "Follow Us",
+        footer_rights: "All rights reserved.",
+        modal_book_title: "Complete Your Reservation",
+        my_bookings_title: "My Bookings (E-Tickets)",
+        auth_title: "Privilege Club Account",
+        adult_word: "Adult",
+        child_word: "Child",
+        book_now: "Book Now",
+        direct_flight: "Non-stop",
+        one_stop_doh: "1 Stop (DOH)",
+        from_price: "from",
+        select_dest: "Select Destination",
+        view_specs: "View Specifications",
+        no_bookings: "You have no active flight bookings yet.",
+        cancel_booking: "Cancel",
+        confirm_booking: "Confirm Booking & Issue E-Ticket",
+        pax_fullname: "Passenger Full Name (as on Passport)",
+        pax_passport: "Passport Number",
+        pax_phone: "Phone Number",
+        login_tab: "Sign In",
+        register_tab: "Register",
+        password_label: "Password",
+        logout_btn: "Sign Out",
+        same_airport_err: "Origin and destination airports cannot be the same!"
+      },
+      ru: {
+        news_badge: "НОВОСТИ",
+        nav_home: "Главная",
+        nav_flights: "Рейсы",
+        nav_destinations: "Направления",
+        nav_fleet: "Авиапарк",
+        nav_about: "О нас",
+        nav_contact: "Контакты",
+        nav_my_bookings: "Мои билеты",
+        nav_login: "Войти",
+        hero_badge: "ЛУЧШАЯ АВИАКОМПАНИЯ МИРА SKYTRAX • 5 ЗВЕЗД",
+        hero_title: "Путешествуйте по миру с роскошью и комфортом",
+        hero_subtitle: "Более 170 международных направлений через Международный аэропорт Хамад в Дохе и легендарный бизнес-класс Qsuite.",
+        hero_cta_book: "Забронировать билет",
+        hero_cta_fleet: "Обзор Qsuite и флота",
+        trip_round: "Туда и обратно",
+        trip_oneway: "В одну сторону",
+        booking_guarantee: "Гибкое изменение дат и мили Avios Privilege Club",
+        label_from: "Откуда (From)",
+        label_to: "Куда (To)",
+        label_depart: "Дата вылета",
+        label_return: "Дата возвращения",
+        label_passengers: "Пассажиры",
+        pax_adults: "Взрослые (12+ лет)",
+        pax_adults_desc: "Основные пассажиры",
+        pax_children: "Дети (2–11 лет)",
+        pax_children_desc: "Скидка 25% на тариф",
+        btn_done: "Готово",
+        label_class: "Класс обслуживания",
+        class_economy: "Эконом-класс (Economy)",
+        class_business: "Бизнес-класс (Qsuite)",
+        class_first: "Первый класс (First)",
+        btn_search_flights: "Найти рейсы",
+        results_subtitle: "ДОСТУПНЫЕ РЕЙСЫ • ЧЕРЕЗ МЕЖДУНАРОДНЫЙ АЭРОПОРТ ХАМАД (DOH)",
+        dest_tag: "ОТКРОЙТЕ МИР",
+        dest_title: "Популярные направления",
+        filter_all: "Все",
+        filter_me: "Ближний Восток",
+        filter_eu: "Европа",
+        filter_asia: "Азия и острова",
+        filter_africa: "Африка",
+        fleet_tag: "СОВРЕМЕННЫЙ ФЛОТ",
+        fleet_title: "Галерея самолетов Qatar Airways",
+        fleet_subtitle: "Познакомьтесь с одним из самых молодых и технологичных авиапарков мира и персональными кабинами Qsuite.",
+        about_tag: "5-ЗВЕЗДОЧНАЯ АВИАКОМПАНИЯ",
+        about_title: "Going Places Together — Традиции совершенства",
+        about_desc: "Qatar Airways — национальный авиаперевозчик Государства Катар, многократный обладатель титула «Авиакомпания года» по версии Skytrax. Мы соединяем 6 континентов через Доху (DOH).",
+        stat_destinations: "Направлений в мире",
+        stat_aircraft: "Современных лайнеров",
+        stat_awards: "Skytrax World's Best",
+        club_title: "Копите и тратьте баллы Avios",
+        club_desc: "Зарегистрируйтесь в Privilege Club и получите 2 500 бонусных Avios за первый полет.",
+        club_btn: "Вступить",
+        card_qsuite_title: "Qsuite — Первый в бизнесе",
+        card_qsuite_desc: "Раздвижные двери кабин и трансформируемые двуспальные кровати.",
+        card_dining_title: "Dine Anytime",
+        card_dining_desc: "Изысканное меню a la carte по индивидуальному заказу в любое время полета.",
+        contact_tag: "ПОДДЕРЖКА КЛИЕНТОВ 24/7",
+        contact_title: "Свяжитесь с нами",
+        contact_desc: "Есть вопросы по бронированию, багажу или Privilege Club? Наши офисы в Ташкенте и Дохе всегда готовы помочь.",
+        office_tashkent: "Представительство в Ташкенте",
+        call_center: "Контакт-центр (24/7)",
+        form_name: "Ваше имя",
+        form_email: "Электронная почта",
+        form_subject: "Тема",
+        form_message: "Сообщение",
+        form_send: "Отправить сообщение",
+        footer_about: "Going Places Together. Летайте с непревзойденным комфортом и безопасностью лучшей 5-звездочной авиакомпании мира.",
+        footer_links: "Быстрые ссылки",
+        footer_routes: "Популярные маршруты",
+        footer_follow: "Мы в соцсетях",
+        footer_rights: "Все права защищены.",
+        modal_book_title: "Оформление авиабилета",
+        my_bookings_title: "Мои бронирования (E-Tickets)",
+        auth_title: "Кабинет Privilege Club",
+        adult_word: "Взр.",
+        child_word: "Реб.",
+        book_now: "Выбрать",
+        direct_flight: "Прямой рейс",
+        one_stop_doh: "1 пересадка (DOH)",
+        from_price: "от",
+        select_dest: "Выбрать направление",
+        view_specs: "Характеристики",
+        no_bookings: "У вас пока нет забронированных билетов.",
+        cancel_booking: "Отменить",
+        confirm_booking: "Подтвердить и получить E-Ticket",
+        pax_fullname: "ФИО пассажира (как в паспорте)",
+        pax_passport: "Номер паспорта",
+        pax_phone: "Номер телефона",
+        login_tab: "Вход",
+        register_tab: "Регистрация",
+        password_label: "Пароль",
+        logout_btn: "Выйти",
+        same_airport_err: "Аэропорты вылета и прилета не могут совпадать!"
+      }
+    };
+
+    const newsItems = {
+      uz: [
+        "Qatar Airways Colombo – Doha yo‘nalishida haftalik reyslar sonini oshirdi!",
+        "Janubiy Afrikaga haftasiga 7 ta qo‘shimcha reys — Yoxannesburg va Keyptaunga qulay parvozlar.",
+        "Qsuite Business Class: Dunyoning eng yaxshi biznes-klassi endi Toshkentdan ulanuvchi reyslarda."
+      ],
+      en: [
+        "Qatar Airways Increases Colombo–Doha Flight Frequency for Enhanced Connectivity!",
+        "Qatar Airways Adds Seven Weekly Flights to South Africa (Johannesburg & Cape Town).",
+        "Experience Qsuite: The World's Best Business Class available on connecting flights from Tashkent."
+      ],
+      ru: [
+        "Qatar Airways увеличивает частоту рейсов по маршруту Коломбо — Доха!",
+        "Qatar Airways добавляет семь еженедельных рейсов в Южную Африку (Йоханнесбург и Кейптаун).",
+        "Бизнес-класс Qsuite: лучший в мире бизнес-класс доступен на стыковочных рейсах из Ташкента."
+      ]
+    };
+
+    const airports = [
+      { code: "TAS", city: { uz: "Toshkent", en: "Tashkent", ru: "Ташкент" }, country: "Uzbekistan", basePrice: 0 },
+      { code: "DOH", city: { uz: "Doha (Hamad)", en: "Doha (Hamad)", ru: "Доха (Хамад)" }, country: "Qatar", basePrice: 340 },
+      { code: "LHR", city: { uz: "London (Heathrow)", en: "London (Heathrow)", ru: "Лондон (Хитроу)" }, country: "UK", basePrice: 680 },
+      { code: "DXB", city: { uz: "Dubay", en: "Dubai", ru: "Дубай" }, country: "UAE", basePrice: 410 },
+      { code: "IST", city: { uz: "Istanbul", en: "Istanbul", ru: "Стамбул" }, country: "Turkey", basePrice: 490 },
+      { code: "JFK", city: { uz: "Nyu-York (JFK)", en: "New York (JFK)", ru: "Нью-Йорк (JFK)" }, country: "USA", basePrice: 920 },
+      { code: "HND", city: { uz: "Tokio (Haneda)", en: "Tokyo (Haneda)", ru: "Токио (Ханеда)" }, country: "Japan", basePrice: 840 },
+      { code: "CMB", city: { uz: "Kolombo", en: "Colombo", ru: "Коломбо" }, country: "Sri Lanka", basePrice: 540 },
+      { code: "JNB", city: { uz: "Yoxannesburg", en: "Johannesburg", ru: "Йоханнесбург" }, country: "South Africa", basePrice: 790 },
+      { code: "CDG", city: { uz: "Parij (CDG)", en: "Paris (CDG)", ru: "Париж (CDG)" }, country: "France", basePrice: 660 },
+      { code: "MLE", city: { uz: "Maldiv orollari", en: "Maldives (Malé)", ru: "Мальдивы (Мале)" }, country: "Maldives", basePrice: 620 },
+      { code: "ICN", city: { uz: "Seul (Incheon)", en: "Seoul (Incheon)", ru: "Сеул (Инчхон)" }, country: "South Korea", basePrice: 760 }
+    ];
+
+    const destinationsData = [
+      {
+        code: "DOH",
+        region: "middle-east",
+        name: { uz: "Doha, Qatar", en: "Doha, Qatar", ru: "Доха, Катар" },
+        tag: { uz: "Zamonaviy sharq durdonasi", en: "Pearl of the Arabian Gulf", ru: "Жемчужина Персидского залива" },
+        price: 340,
+        img: "https://images.unsplash.com/photo-1559564484-e48b3e040ff4?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        code: "LHR",
+        region: "europe",
+        name: { uz: "London, Buyuk Britaniya", en: "London, United Kingdom", ru: "Лондон, Великобритания" },
+        tag: { uz: "Qirollik tarixi va madaniyat", en: "Royal Heritage & Culture", ru: "Королевское наследие и культура" },
+        price: 680,
+        img: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        code: "MLE",
+        region: "asia",
+        name: { uz: "Maldiv orollari", en: "Maldives", ru: "Мальдивские острова" },
+        tag: { uz: "Moviy okean va hashamatli villalar", en: "Turquoise Lagoons & Luxury", ru: "Бирюзовые лагуны и виллы" },
+        price: 620,
+        img: "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        code: "HND",
+        region: "asia",
+        name: { uz: "Tokio, Yaponiya", en: "Tokyo, Japan", ru: "Токио, Япония" },
+        tag: { uz: "Kelajak texnologiyalari va an’ana", en: "Neon Future Meets Tradition", ru: "Технологии будущего и традиции" },
+        price: 840,
+        img: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        code: "CDG",
+        region: "europe",
+        name: { uz: "Parij, Fransiya", en: "Paris, France", ru: "Париж, Франция" },
+        tag: { uz: "San’at, moda va romantika", en: "City of Light & Haute Couture", ru: "Город света и высокой моды" },
+        price: 660,
+        img: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        code: "IST",
+        region: "europe",
+        name: { uz: "Istanbul, Turkiya", en: "Istanbul, Turkey", ru: "Стамбул, Турция" },
+        tag: { uz: "Ikki qit’a tutashgan shahar", en: "Where East Meets West", ru: "Город на стыке двух континентов" },
+        price: 490,
+        img: "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        code: "CMB",
+        region: "asia",
+        name: { uz: "Kolombo, Shri-Lanka", en: "Colombo, Sri Lanka", ru: "Коломбо, Шри-Ланка" },
+        tag: { uz: "Tropik tabiat va choy plantatsiyalari", en: "Tropical Paradise & Tea Hills", ru: "Тропический рай и чайные плантации" },
+        price: 540,
+        img: "https://images.unsplash.com/photo-1588598198321-9735fd52455b?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        code: "JNB",
+        region: "africa",
+        name: { uz: "Yoxannesburg, JAR", en: "Johannesburg, South Africa", ru: "Йоханнесбург, ЮАР" },
+        tag: { uz: "Safari va tabiat mo‘jizalari", en: "Gateway to African Safari", ru: "Ворота в мир африканского сафари" },
+        price: 790,
+        img: "https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=800&q=80"
+      }
+    ];
+
+    const fleetData = [
+      {
+        id: "a350",
+        name: "Airbus A350-1000",
+        badge: "Qsuite Flagship",
+        range: "16,100 km",
+        seats: "327 (46 Qsuite + 281 Economy)",
+        speed: "903 km/h",
+        img: "https://images.unsplash.com/photo-1559268950-2d7ceb2efa3a?auto=format&fit=crop&w=1000&q=80",
+        desc: {
+          uz: "Qatar Airways — Airbus A350-1000 ning global birinchi mijozidir. Uglerod tolali fyuzelyaj, ultra-sokin salon va Qsuite kabinalari bilan jihozlangan.",
+          en: "Qatar Airways is the global launch customer for the Airbus A350-1000, featuring carbon-fiber fuselage, whisper-quiet cabins, and signature Qsuites.",
+          ru: "Qatar Airways — первый в мире стартовый заказчик Airbus A350-1000 с углепластиковым фюзеляжем, тихим салоном и кабинами Qsuite."
+        }
+      },
+      {
+        id: "b777",
+        name: "Boeing 777-300ER (Qsuite)",
+        badge: "Long-Haul Icon",
+        range: "13,650 km",
+        seats: "354 (42 Qsuite + 312 Economy)",
+        speed: "905 km/h",
+        img: "https://images.unsplash.com/photo-1583500557349-fb5238f8d946?auto=format&fit=crop&w=1000&q=80",
+        desc: {
+          uz: "Uzoq masofali qit’alararo parvozlarning tayanchi. To‘liq yopiladigan eshikli Qsuite va Starlink yuqori tezlikdagi Wi-Fi bilan ta’minlangan.",
+          en: "The backbone of ultra-long-haul intercontinental routes, equipped with enclosed Qsuite cabins and high-speed Starlink Wi-Fi.",
+          ru: "Флагман дальнемагистральных межконтинентальных рейсов с закрытыми кабинами Qsuite и высокоскоростным Wi-Fi Starlink."
+        }
+      },
+      {
+        id: "a380",
+        name: "Airbus A380-800",
+        badge: "Double-Decker Luxury",
+        range: "15,200 km",
+        seats: "517 (8 First + 48 Business + 461 Economy)",
+        speed: "910 km/h",
+        img: "https://images.unsplash.com/photo-1542296332-2e4473faf563?auto=format&fit=crop&w=1000&q=80",
+        desc: {
+          uz: "Ikki qavatli ulkan layner: First Class yo‘lovchilari uchun hashamatli Sky Lounge bari va keng o‘rindiqlar mavjud.",
+          en: "Iconic double-decker superjumbo featuring an exclusive onboard Sky Lounge bar and ultra-spacious First Class suites.",
+          ru: "Легендарный двухпалубный лайнер с эксклюзивным лаунж-баром на борту и просторными люксами Первого класса."
+        }
+      },
+      {
+        id: "b787",
+        name: "Boeing 787-9 Dreamliner",
+        badge: "Next-Gen Comfort",
+        range: "14,140 km",
+        seats: "311 (30 Business Suite + 281 Economy)",
+        speed: "902 km/h",
+        img: "https://images.unsplash.com/photo-1520437358207-323b43b50729?auto=format&fit=crop&w=1000&q=80",
+        desc: {
+          uz: "Katta elektron qoraytiriladigan illyuminatorlar, optimallashtirilgan salon bosimi va Adient Ascent biznes-klass o‘rindiqlari.",
+          en: "Featuring large electronically dimmable windows, optimized cabin humidity, and sleek Business Class suites with privacy doors.",
+          ru: "Увеличенные иллюминаторы с электронным затемнением, комфортный микроклимат и новейшие сьюты бизнес-класса."
+        }
+      }
+    ];
+
+    // ==================== APPLICATION STATE ====================
+    let state = {
+      lang: localStorage.getItem('qa_lang') || 'uz',
+      theme: localStorage.getItem('qa_theme') || 'light',
+      tripType: 'round',
+      adults: 1,
+      children: 0,
+      newsIdx: 0,
+      selectedFlight: null,
+      bookings: JSON.parse(localStorage.getItem('qa_bookings') || '[]'),
+      user: JSON.parse(localStorage.getItem('qa_user') || 'null')
+    };
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(state.theme);
+      document.getElementById('langSelect').value = state.lang;
+      populateAirportDropdowns();
+      setDefaultDates();
+      updateNewsTicker();
+      updatePassengerUI();
+      updateBookingsBadge();
+      updateAuthNavUI();
+      applyLanguage(state.lang);
+      renderDestinations('all');
+      renderFleet();
+    });
+
+    // ==================== THEME & LANGUAGE ====================
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      localStorage.setItem('qa_theme', state.theme);
+      applyTheme(state.theme);
+    }
+
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      if (theme === 'dark') {
+        html.classList.add('dark');
+        icon.className = 'fa-solid fa-sun';
+      } else {
+        html.classList.remove('dark');
+        icon.className = 'fa-solid fa-moon';
+      }
+    }
+
+    function changeLanguage(lang) {
+      state.lang = lang;
+      localStorage.setItem('qa_lang', lang);
+      applyLanguage(lang);
+      populateAirportDropdowns(true);
+      updatePassengerUI();
+      updateNewsTicker();
+      renderDestinations('all');
+      renderFleet();
+      // Re-render results if visible
+      if (!document.getElementById('flightResultsSection').classList.contains('hidden')) {
+        handleFlightSearch(new Event('submit'));
+      }
+    }
+
+    function applyLanguage(lang) {
+      document.documentElement.lang = lang;
+      const dict = translations[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+      updateAuthNavUI();
+    }
+
+    function t(key) {
+      return translations[state.lang][key] || key;
+    }
+
+    // ==================== NEWS TICKER ====================
+    function updateNewsTicker() {
+      const list = newsItems[state.lang];
+      document.getElementById('newsTickerText').textContent = list[state.newsIdx % list.length];
+    }
+
+    function cycleNews(dir) {
+      const list = newsItems[state.lang];
+      state.newsIdx = (state.newsIdx + dir + list.length) % list.length;
+      updateNewsTicker();
+    }
+
+    // ==================== MOBILE MENU ====================
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      const icon = document.getElementById('mobileMenuIcon');
+      menu.classList.toggle('hidden');
+      icon.className = menu.classList.contains('hidden') ? 'fa-solid fa-bars' : 'fa-solid fa-xmark';
+    }
+
+    // ==================== BOOKING FORM LOGIC ====================
+    function populateAirportDropdowns(preserveSelection = false) {
+      const originSel = document.getElementById('originSelect');
+      const destSel = document.getElementById('destSelect');
+      const prevOrigin = preserveSelection ? originSel.value : 'TAS';
+      const prevDest = preserveSelection ? destSel.value : 'LHR';
+
+      originSel.innerHTML = '';
+      destSel.innerHTML = '';
+
+      airports.forEach(ap => {
+        const label = `${ap.city[state.lang]} (${ap.code})`;
+        originSel.add(new Option(label, ap.code));
+        destSel.add(new Option(label, ap.code));
+      });
+
+      originSel.value = prevOrigin || 'TAS';
+      destSel.value = prevDest || 'LHR';
+    }
+
+    function swapAirports() {
+      const originSel = document.getElementById('originSelect');
+      const destSel = document.getElementById('destSelect');
+      const temp = originSel.value;
+      originSel.value = destSel.value;
+      destSel.value = temp;
+    }
+
+    function setDefaultDates() {
+      const departInput = document.getElementById('departDate');
+      const returnInput = document.getElementById('returnDate');
+
+      const today = new Date();
+      const departDate = new Date(today);
+      departDate.setDate(today.getDate() + 7);
+      const returnDate = new Date(today);
+      returnDate.setDate(today.getDate() + 14);
+
+      const fmt = d => d.toISOString().split('T')[0];
+      departInput.min = fmt(today);
+      departInput.value = fmt(departDate);
+      returnInput.min = fmt(departDate);
+      returnInput.value = fmt(returnDate);
+
+      departInput.addEventListener('change', () => {
+        returnInput.min = departInput.value;
+        if (returnInput.value < departInput.value) {
+          returnInput.value = departInput.value;
+        }
+      });
+    }
+
+    function setTripType(type) {
+      state.tripType = type;
+      const btnRound = document.getElementById('btnRoundTrip');
+      const btnOne = document.getElementById('btnOneWay');
+      const returnCol = document.getElementById('returnDateCol');
+      const departCol = document.getElementById('departDateCol');
+
+      if (type === 'round') {
+        btnRound.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-burgundy text-white shadow-sm';
+        btnOne.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-300 hover:text-burgundy';
+        returnCol.classList.remove('hidden');
+        departCol.className = 'lg:col-span-2';
+      } else {
+        btnOne.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-burgundy text-white shadow-sm';
+        btnRound.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-300 hover:text-burgundy';
+        returnCol.classList.add('hidden');
+        departCol.className = 'lg:col-span-5';
+      }
+    }
+
+    function togglePassengerPopover() {
+      document.getElementById('passengerPopover').classList.toggle('hidden');
+    }
+
+    function updatePassengers(type, delta) {
+      if (type === 'adults') {
+        state.adults = Math.min(9, Math.max(1, state.adults + delta));
+      } else {
+        state.children = Math.min(6, Math.max(0, state.children + delta));
+      }
+      updatePassengerUI();
+    }
+
+    function updatePassengerUI() {
+      document.getElementById('adultsCount').textContent = state.adults;
+      document.getElementById('childrenCount').textContent = state.children;
+      document.getElementById('passengerSummaryText').textContent =
+        `${state.adults} ${t('adult_word')}, ${state.children} ${t('child_word')}`;
+    }
+
+    // Close passenger popover on outside click
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('passengerPopoverWrapper');
+      const popover = document.getElementById('passengerPopover');
+      if (wrapper && !wrapper.contains(e.target)) {
+        popover.classList.add('hidden');
+      }
+    });
+
+    // ==================== FLIGHT SEARCH & DYNAMIC GENERATION ====================
+    function handleFlightSearch(e) {
+      if (e) e.preventDefault();
+      const originCode = document.getElementById('originSelect').value;
+      const destCode = document.getElementById('destSelect').value;
+
+      if (originCode === destCode) {
+        showToast(t('same_airport_err'), 'error');
+        return;
+      }
+
+      const departDate = document.getElementById('departDate').value;
+      const returnDate = document.getElementById('returnDate').value;
+      const cabin = document.getElementById('cabinSelect').value;
+
+      const originObj = airports.find(a => a.code === originCode);
+      const destObj = airports.find(a => a.code === destCode);
+
+      const isDirectDoha = originCode === 'DOH' || destCode === 'DOH';
+      const baseFare = Math.max(320, (originObj.basePrice + destObj.basePrice) || 450);
+
+      const classMultiplier = cabin === 'economy' ? 1 : cabin === 'business' ? 2.6 : 4.2;
+      const tripMultiplier = state.tripType === 'round' ? 1.85 : 1;
+      const paxFactor = state.adults + state.children * 0.75;
+
+      const templates = [
+        {
+          flightNo: isDirectDoha ? "QR 378" : "QR 378 • QR 003",
+          depTime: "04:15",
+          arrTime: isDirectDoha ? "06:35" : "13:10",
+          duration: isDirectDoha ? "4h 20m" : "10h 55m",
+          aircraft: "Airbus A350-1000 (Qsuite)",
+          factor: 1.0
+        },
+        {
+          flightNo: isDirectDoha ? "QR 380" : "QR 380 • QR 007",
+          depTime: "10:40",
+          arrTime: isDirectDoha ? "13:05" : "19:50",
+          duration: isDirectDoha ? "4h 25m" : "11h 10m",
+          aircraft: "Boeing 777-300ER (Qsuite)",
+          factor: 1.12
+        },
+        {
+          flightNo: isDirectDoha ? "QR 382" : "QR 382 • QR 015",
+          depTime: "21:20",
+          arrTime: isDirectDoha ? "23:40" : "06:45+1",
+          duration: isDirectDoha ? "4h 20m" : "11h 25m",
+          aircraft: "Boeing 787-9 Dreamliner",
+          factor: 0.94
+        }
+      ];
+
+      const resultsSection = document.getElementById('flightResultsSection');
+      const resultsList = document.getElementById('flightResultsList');
+      document.getElementById('resultsRouteTitle').textContent =
+        `${originObj.city[state.lang]} (${originCode}) → ${destObj.city[state.lang]} (${destCode})`;
+
+      const cabinLabel = cabin === 'economy' ? t('class_economy') : cabin === 'business' ? t('class_business') : t('class_first');
+      document.getElementById('resultsMetaBadge').textContent =
+        `${departDate}${state.tripType === 'round' ? ' ↔ ' + returnDate : ''} • ${cabinLabel}`;
+
+      resultsList.innerHTML = '';
+
+      templates.forEach((tpl, idx) => {
+        const totalPrice = Math.round(baseFare * classMultiplier * tripMultiplier * paxFactor * tpl.factor);
+        const flightPayload = {
+          id: `FL-${Date.now()}-${idx}`,
+          flightNo: tpl.flightNo,
+          originCode,
+          originCity: originObj.city[state.lang],
+          destCode,
+          destCity: destObj.city[state.lang],
+          departDate,
+          returnDate: state.tripType === 'round' ? returnDate : null,
+          tripType: state.tripType,
+          depTime: tpl.depTime,
+          arrTime: tpl.arrTime,
+          duration: tpl.duration,
+          aircraft: tpl.aircraft,
+          cabin,
+          cabinLabel,
+          adults: state.adults,
+          children: state.children,
+          totalPrice
+        };
+
+        const card = document.createElement('div');
+        card.className = "bg-white dark:bg-darkCard rounded-3xl p-5 sm:p-6 shadow-md hover:shadow-xl border border-stone-200 dark:border-white/10 transition flex flex-col lg:flex-row lg:items-center justify-between gap-6";
+        card.innerHTML = `
+          <div class="flex-1 space-y-4">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="px-3 py-1 rounded-xl bg-burgundy text-white text-xs font-bold tracking-wider">${tpl.flightNo}</span>
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-plane text-gold"></i> ${tpl.aircraft}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-gold/15 text-gold-dark dark:text-gold text-[11px] font-bold">
+                ${isDirectDoha ? t('direct_flight') : t('one_stop_doh')}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 items-center gap-4">
+              <div>
+                <div class="text-2xl font-bold">${tpl.depTime}</div>
+                <div class="text-xs font-bold text-burgundy dark:text-gold">${originCode}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 truncate">${originObj.city[state.lang]}</div>
+              </div>
+
+              <div class="text-center">
+                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">${tpl.duration}</div>
+                <div class="relative flex items-center justify-center">
+                  <div class="w-full h-[2px] bg-stone-200 dark:bg-white/15"></div>
+                  <i class="fa-solid fa-plane text-burgundy dark:text-gold bg-white dark:bg-darkCard px-2"></i>
+                </div>
+                <div class="text-[11px] text-gold-dark dark:text-gold font-medium mt-1">${isDirectDoha ? 'Qatar Airways' : 'Doha (DOH)'}</div>
+              </div>
+
+              <div class="text-right">
+                <div class="text-2xl font-bold">${tpl.arrTime}</div>
+                <div class="text-xs font-bold text-burgundy dark:text-gold">${destCode}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 truncate">${destObj.city[state.lang]}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:border-l border-stone-200 dark:border-white/10 lg:pl-6 flex flex-row lg:flex-col items-center lg:items-end justify-between gap-3 pt-4 lg:pt-0 border-t lg:border-t-0">
+            <div class="lg:text-right">
+              <div class="text-xs text-slate-500 dark:text-slate-400">${cabinLabel}</div>
+              <div class="text-2xl sm:text-3xl font-serif font-bold text-burgundy dark:text-gold">$${totalPrice.toLocaleString()}</div>
+              <div class="text-[11px] text-slate-400">${state.adults + state.children} pax • USD</div>
+            </div>
+            <button type="button" onclick='openBookingModal(${JSON.stringify(flightPayload)})'
+              class="px-6 py-3 rounded-2xl bg-burgundy hover:bg-burgundy-light text-white font-bold text-sm shadow transition flex items-center gap-2">
+              <span>${t('book_now')}</span>
+              <i class="fa-solid fa-arrow-right text-gold"></i>
+            </button>
+          </div>
+        `;
+        resultsList.appendChild(card);
+      });
+
+      resultsSection.classList.remove('hidden');
+      resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // ==================== BOOKING MODAL & E-TICKET ====================
+    function openBookingModal(flight) {
+      state.selectedFlight = flight;
+      const body = document.getElementById('bookingModalBody');
+      const defaultName = state.user ? state.user.name : '';
+
+      body.innerHTML = `
+        <div class="p-4 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/10 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-burgundy dark:text-gold text-sm">${flight.originCode} → ${flight.destCode}</span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-burgundy text-white">${flight.flightNo}</span>
+          </div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">
+            ${flight.departDate} ${flight.returnDate ? '↔ ' + flight.returnDate : ''} • ${flight.cabinLabel} • ${flight.adults} ${t('adult_word')}, ${flight.children} ${t('child_word')}
+          </div>
+          <div class="pt-2 border-t border-stone-200 dark:border-white/10 flex justify-between items-center">
+            <span class="text-xs font-semibold">Total Fare:</span>
+            <span class="font-serif font-bold text-xl text-burgundy dark:text-gold">$${flight.totalPrice.toLocaleString()}</span>
+          </div>
+        </div>
+
+        <form onsubmit="confirmBooking(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">${t('pax_fullname')}</label>
+            <input type="text" id="paxFullName" required value="${defaultName}" placeholder="AZIZBEK KARIMOV"
+              class="w-full px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/15 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-burgundy" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">${t('pax_passport')}</label>
+              <input type="text" id="paxPassport" required placeholder="FA1234567"
+                class="w-full px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/15 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-burgundy" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">${t('pax_phone')}</label>
+              <input type="tel" id="paxPhone" required placeholder="+998 90 123 45 67"
+                class="w-full px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-burgundy hover:bg-burgundy-light text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-check-circle text-gold"></i>
+            <span>${t('confirm_booking')}</span>
+          </button>
+        </form>
+      `;
+
+      document.getElementById('bookingModal').classList.remove('hidden');
+    }
+
+    function confirmBooking(e) {
+      e.preventDefault();
+      const passengerName = document.getElementById('paxFullName').value.trim().toUpperCase();
+      const passport = document.getElementById('paxPassport').value.trim().toUpperCase();
+      const phone = document.getElementById('paxPhone').value.trim();
+
+      const pnr = 'QR' + Math.random().toString(36).substring(2, 6).toUpperCase();
+      const bookingRecord = {
+        ...state.selectedFlight,
+        pnr,
+        passengerName,
+        passport,
+        phone,
+        bookedAt: new Date().toLocaleDateString()
+      };
+
+      state.bookings.unshift(bookingRecord);
+      localStorage.setItem('qa_bookings', JSON.stringify(state.bookings));
+      updateBookingsBadge();
+      closeModal('bookingModal');
+      showToast(`E-Ticket ${pnr} (${passengerName}) muvaffaqiyatli yaratildi!`, 'success');
+      openBookingsModal();
+    }
+
+    function updateBookingsBadge() {
+      document.getElementById('bookingsBadge').textContent = state.bookings.length;
+    }
+
+    function openBookingsModal() {
+      const container = document.getElementById('myBookingsList');
+      if (state.bookings.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 space-y-3">
+            <i class="fa-solid fa-ticket text-4xl text-slate-300 dark:text-slate-600"></i>
+            <p class="text-sm text-slate-500 dark:text-slate-400">${t('no_bookings')}</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = state.bookings.map((b, index) => `
+          <div class="rounded-2xl border border-stone-200 dark:border-white/15 overflow-hidden bg-stone-50 dark:bg-slateSurface">
+            <div class="bg-burgundy/10 dark:bg-burgundy/40 px-4 py-2.5 flex items-center justify-between border-b border-stone-200 dark:border-white/10">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-burgundy dark:text-gold">PNR: ${b.pnr}</span>
+                <span class="text-xs text-slate-500">• ${b.flightNo}</span>
+              </div>
+              <button onclick="cancelBooking(${index})" class="text-xs text-red-600 hover:underline font-semibold">${t('cancel_booking')}</button>
+            </div>
+            <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="font-bold text-base">${b.originCode} → ${b.destCode}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${b.passengerName} • Passport: ${b.passport}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${b.departDate} • ${b.cabinLabel}</div>
+              </div>
+              <div class="sm:text-right">
+                <span class="inline-block px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold">CONFIRMED</span>
+                <div class="font-serif font-bold text-lg text-burgundy dark:text-gold mt-1">$${b.totalPrice.toLocaleString()}</div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('myBookingsModal').classList.remove('hidden');
+    }
+
+    function cancelBooking(index) {
+      state.bookings.splice(index, 1);
+      localStorage.setItem('qa_bookings', JSON.stringify(state.bookings));
+      updateBookingsBadge();
+      openBookingsModal();
+      showToast('Bron bekor qilindi / Booking cancelled', 'info');
+    }
+
+    // ==================== DESTINATIONS GALLERY ====================
+    function renderDestinations(filter) {
+      const grid = document.getElementById('destinationsGrid');
+      const filtered = filter === 'all' ? destinationsData : destinationsData.filter(d => d.region === filter);
+
+      grid.innerHTML = filtered.map(dest => `
+        <div class="group bg-white dark:bg-darkCard rounded-3xl overflow-hidden shadow-md hover:shadow-xl border border-stone-200 dark:border-white/10 transition flex flex-col">
+          <div class="relative h-48 overflow-hidden bg-burgundy">
+            <img src="${dest.img}" alt="${dest.name[state.lang]}"
+                 onerror="this.src='https://placehold.co/600x400/5C0632/C69C6D?text=${dest.code}'"
+                 class="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
+            <div class="absolute top-3 right-3 px-2.5 py-1 rounded-xl bg-burgundy/90 backdrop-blur-md text-gold text-xs font-bold">
+              ${dest.code}
+            </div>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-gold-dark dark:text-gold">${dest.tag[state.lang]}</p>
+              <h3 class="font-serif font-bold text-lg mt-0.5">${dest.name[state.lang]}</h3>
+            </div>
+            <div class="pt-3 border-t border-stone-100 dark:border-white/10 flex items-center justify-between">
+              <div>
+                <span class="text-[11px] text-slate-400 block">${t('from_price')}</span>
+                <span class="font-serif font-bold text-lg text-burgundy dark:text-gold">$${dest.price}</span>
+              </div>
+              <button onclick="quickSelectDestination('${dest.code}')"
+                class="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-slateSurface hover:bg-burgundy hover:text-white dark:hover:bg-gold dark:hover:text-burgundy-950 text-xs font-bold transition">
+                ${t('select_dest')}
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterDestinations(region) {
+      document.querySelectorAll('.dest-filter-btn').forEach(btn => {
+        if (btn.getAttribute('data-filter') === region) {
+          btn.className = 'dest-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-burgundy text-white transition';
+        } else {
+          btn.className = 'dest-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-darkCard border border-stone-200 dark:border-white/10 hover:border-burgundy transition';
+        }
+      });
+      renderDestinations(region);
+    }
+
+    function quickSelectDestination(code) {
+      const originSel = document.getElementById('originSelect');
+      const destSel = document.getElementById('destSelect');
+      if (originSel.value === code) {
+        originSel.value = code === 'TAS' ? 'DOH' : 'TAS';
+      }
+      destSel.value = code;
+      document.getElementById('booking-section').scrollIntoView({ behavior: 'smooth' });
+      showToast(`${code} tanlandi!`, 'info');
+    }
+
+    // ==================== AIRCRAFT FLEET GALLERY ====================
+    function renderFleet() {
+      const grid = document.getElementById('fleetGrid');
+      grid.innerHTML = fleetData.map(plane => `
+        <div class="bg-white dark:bg-darkCard rounded-3xl overflow-hidden shadow-md hover:shadow-xl border border-stone-200 dark:border-white/10 transition flex flex-col">
+          <div class="relative h-60 overflow-hidden bg-burgundy-dark">
+            <img src="${plane.img}" alt="${plane.name}"
+                 onerror="this.src='https://placehold.co/800x500/3D0321/C69C6D?text=${encodeURIComponent(plane.name)}'"
+                 class="w-full h-full object-cover hover:scale-105 transition duration-500" />
+            <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-burgundy/90 text-gold text-xs font-bold backdrop-blur-md border border-gold/30">
+              ${plane.badge}
+            </span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="font-serif font-bold text-2xl">${plane.name}</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">${plane.desc[state.lang]}</p>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-4 border-t border-stone-100 dark:border-white/10 text-xs">
+              <div>
+                <span class="text-slate-400 block">Range</span>
+                <span class="font-bold">${plane.range}</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Speed</span>
+                <span class="font-bold">${plane.speed}</span>
+              </div>
+              <div class="text-right">
+                <button onclick="openAircraftModal('${plane.id}')" class="px-3 py-2 rounded-xl bg-burgundy text-white font-bold hover:bg-burgundy-light transition">
+                  ${t('view_specs')}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openAircraftModal(id) {
+      const plane = fleetData.find(p => p.id === id);
+      if (!plane) return;
+      document.getElementById('aircraftModalContent').innerHTML = `
+        <div class="relative h-64 bg-burgundy-dark">
+          <img src="${plane.img}" alt="${plane.name}"
+               onerror="this.src='https://placehold.co/800x500/3D0321/C69C6D?text=${encodeURIComponent(plane.name)}'"
+               class="w-full h-full object-cover" />
+          <button onclick="closeModal('aircraftModal')" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-black/50 text-white hover:bg-black/70 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif font-bold text-2xl">${plane.name}</h3>
+            <span class="px-3 py-1 rounded-full bg-gold/20 text-gold-dark dark:text-gold text-xs font-bold">${plane.badge}</span>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${plane.desc[state.lang]}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3">
+            <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/10">
+              <div class="text-xs text-slate-400">Max Range</div>
+              <div class="font-bold text-sm mt-0.5">${plane.range}</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/10">
+              <div class="text-xs text-slate-400">Cruise Speed</div>
+              <div class="font-bold text-sm mt-0.5">${plane.speed}</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/10">
+              <div class="text-xs text-slate-400">Configuration</div>
+              <div class="font-bold text-xs mt-0.5">${plane.seats}</div>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('aircraftModal').classList.remove('hidden');
+    }
+
+    // ==================== AUTHENTICATION (LOGIN & REGISTRATION) ====================
+    function openAuthModal(defaultTab = 'login') {
+      const body = document.getElementById('authModalBody');
+      if (state.user) {
+        body.innerHTML = `
+          <div class="text-center space-y-4 py-4">
+            <div class="w-16 h-16 rounded-full bg-burgundy text-gold mx-auto flex items-center justify-center text-2xl font-serif font-bold shadow-lg">
+              ${state.user.name.charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <h4 class="font-bold text-lg">${state.user.name}</h4>
+              <p class="text-xs text-slate-500">${state.user.email}</p>
+              <span class="inline-block mt-2 px-3 py-1 rounded-full bg-gold/20 text-gold-dark dark:text-gold text-xs font-bold">
+                Privilege Club Gold • 2,500 Avios
+              </span>
+            </div>
+            <button onclick="logoutUser()" class="w-full py-3 rounded-2xl bg-stone-200 dark:bg-slateSurface hover:bg-red-600 hover:text-white font-bold text-sm transition">
+              ${t('logout_btn')}
+            </button>
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-stone-100 dark:bg-slateSurface mb-5">
+            <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-xs font-bold bg-burgundy text-white transition">${t('login_tab')}</button>
+            <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 transition">${t('register_tab')}</button>
+          </div>
+
+          <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+            <input type="hidden" id="authMode" value="${defaultTab}" />
+            <div id="registerNameField" class="${defaultTab === 'register' ? '' : 'hidden'}">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">${t('form_name')}</label>
+              <input type="text" id="authName" placeholder="Azizbek Karimov"
+                class="w-full px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">${t('form_email')}</label>
+              <input type="email" id="authEmail" required placeholder="member@qatarairways.com"
+                class="w-full px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">${t('password_label')}</label>
+              <input type="password" id="authPassword" required placeholder="••••••••"
+                class="w-full px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slateSurface border border-stone-200 dark:border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy" />
+            </div>
+            <button type="submit" id="authSubmitBtn" class="w-full py-3.5 rounded-2xl bg-burgundy hover:bg-burgundy-light text-white font-bold text-sm shadow transition">
+              ${defaultTab === 'register' ? t('register_tab') : t('login_tab')}
+            </button>
+          </form>
+        `;
+        if (defaultTab === 'register') switchAuthTab('register');
+      }
+      document.getElementById('authModal').classList.remove('hidden');
+    }
+
+    function switchAuthTab(mode) {
+      document.getElementById('authMode').value = mode;
+      const loginBtn = document.getElementById('tabLoginBtn');
+      const regBtn = document.getElementById('tabRegisterBtn');
+      const nameField = document.getElementById('registerNameField');
+      const submitBtn = document.getElementById('authSubmitBtn');
+
+      if (mode === 'register') {
+        regBtn.className = 'py-2 rounded-xl text-xs font-bold bg-burgundy text-white transition';
+        loginBtn.className = 'py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 transition';
+        nameField.classList.remove('hidden');
+        submitBtn.textContent = t('register_tab');
+      } else {
+        loginBtn.className = 'py-2 rounded-xl text-xs font-bold bg-burgundy text-white transition';
+        regBtn.className = 'py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 transition';
+        nameField.classList.add('hidden');
+        submitBtn.textContent = t('login_tab');
+      }
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const mode = document.getElementById('authMode').value;
+      const email = document.getElementById('authEmail').value.trim();
+      const rawName = document.getElementById('authName')?.value.trim();
+      const name = mode === 'register' && rawName ? rawName : email.split('@')[0];
+
+      state.user = { name, email };
+      localStorage.setItem('qa_user', JSON.stringify(state.user));
+      updateAuthNavUI();
+      closeModal('authModal');
+      showToast(`Xush kelibsiz, ${name}! (Privilege Club)`, 'success');
+    }
+
+    function logoutUser() {
+      state.user = null;
+      localStorage.removeItem('qa_user');
+      updateAuthNavUI();
+      closeModal('authModal');
+      showToast('Hisobdan chiqildi / Signed out', 'info');
+    }
+
+    function updateAuthNavUI() {
+      const textEl = document.getElementById('authNavText');
+      if (state.user) {
+        textEl.textContent = state.user.name;
+      } else {
+        textEl.textContent = t('nav_login');
+      }
+    }
+
+    // ==================== CONTACT FORM & UTILS ====================
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      e.target.reset();
+      showToast('Xabaringiz yuborildi! Operatorimiz tez orada bog‘lanadi.', 'success');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-red-700 text-white'
+        : type === 'success'
+        ? 'bg-burgundy text-white border border-gold/50'
+        : 'bg-slate-900 text-white border border-white/15';
+
+      toast.className = `${colors} px-4 py-3.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-semibold flex items-center gap-3 pointer-events-auto transition-all duration-300`;
+      toast.innerHTML = `
+        <i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation text-amber-300' : 'fa-circle-check text-gold'}"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+  </script>
+</body>
+</html>
